@@ -83,7 +83,6 @@ struct MemoEditView: View {
     @State private var showApplyTemplateConfirm = false
     @State private var pendingTemplateSeed: CreateMemoSeed?
     @State private var resourceTarget: ResourceTarget?
-    @State private var videoPreviewTarget: ResourceTarget?
     @State private var aiSelection: AiEditorSelection?
     @State private var showEmptyAiSelectionAlert = false
     @State private var aiUndoToken: UUID?
@@ -274,30 +273,12 @@ struct MemoEditView: View {
                     if case .edit(let id) = mode { return !id.hasPrefix("local:") }
                     return false
                 }(),
-                onPlayVideo: { videoTarget in videoPreviewTarget = videoTarget },
                 onContentChanged: {
                     Task { await reloadAfterResourceChange() }
                 }
             )
-            .presentationDetents([.height(420), .medium])
+            .presentationDetents([.height(360), .medium])
             .presentationDragIndicator(.hidden)
-        }
-        .fullScreenCover(item: $videoPreviewTarget) { target in
-            ResourceVideoPlayerHost(
-                target: target,
-                baseURL: env.session.session.flatMap { URL(string: $0.baseUrl) },
-                token: env.session.session?.token,
-                onClose: { videoPreviewTarget = nil },
-                canMutate: {
-                    if let id = memoId { return !id.hasPrefix("local:") }
-                    if case .edit(let id) = mode { return !id.hasPrefix("local:") }
-                    return false
-                }(),
-                onContentChanged: {
-                    Task { await reloadAfterResourceChange() }
-                    videoPreviewTarget = nil
-                }
-            )
         }
         .confirmationDialog(
             env.preferences.t("添加图片", en: "Add image", pl: "Dodaj obraz"),

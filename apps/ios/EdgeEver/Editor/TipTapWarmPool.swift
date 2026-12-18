@@ -24,7 +24,6 @@ struct TipTapSession {
     var bodyFocusTarget: TipTapBodyFocusTarget? = nil
     var onChange: ((String, String) -> Void)?
     var onResourcePress: ((ResourceTarget) -> Void)?
-    var onVideoPreview: ((ResourceTarget) -> Void)? = nil
     var onImagePreview: ((_ source: String, _ alt: String) -> Void)?
     var onDoubleTap: ((TipTapBodyFocusTarget?) -> Void)? = nil
     var onTapToEdit: ((TipTapBodyFocusTarget?) -> Void)? = nil
@@ -173,7 +172,6 @@ final class SharedTipTapRuntime: NSObject, WKScriptMessageHandler, WKNavigationD
         if var s = session {
             s.onChange = nil
             s.onResourcePress = nil
-            s.onVideoPreview = nil
             s.onImagePreview = nil
             s.onDoubleTap = nil
             s.onTapToEdit = nil
@@ -802,13 +800,6 @@ final class SharedTipTapRuntime: NSObject, WKScriptMessageHandler, WKNavigationD
                let target = ResourceTarget.parse(targetJson)
             {
                 let cb = session?.onResourcePress
-                DispatchQueue.main.async { cb?(target) }
-            }
-        case "videoPreview":
-            if let targetJson = body["targetJson"] as? String,
-               let target = ResourceTarget.parse(targetJson)
-            {
-                let cb = session?.onVideoPreview ?? session?.onResourcePress
                 DispatchQueue.main.async { cb?(target) }
             }
         case "imagePreview":

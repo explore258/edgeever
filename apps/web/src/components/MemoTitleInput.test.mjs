@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 const componentSource = readFileSync(new URL("./MemoTitleInput.tsx", import.meta.url), "utf8");
 const editorSource = readFileSync(new URL("./EditorPane.tsx", import.meta.url), "utf8");
 const diagramSource = readFileSync(new URL("./DiagramEditorPane.tsx", import.meta.url), "utf8");
-const tableSource = readFileSync(new URL("./TableEditorPane.tsx", import.meta.url), "utf8");
 
 describe("shared memo title input", () => {
   test("owns the title appearance and input constraints", () => {
@@ -23,15 +22,10 @@ describe("shared memo title input", () => {
     expect(componentSource).toContain('<TooltipContent side="bottom"');
   });
 
-  test("is reused by text, diagram, and table notes with shared top-row title chrome", () => {
+  test("is reused by text and diagram notes", () => {
     expect(editorSource).toContain('import { MemoTitleInput } from "@/components/MemoTitleInput"');
     expect(diagramSource).toContain('import { MemoTitleInput } from "@/components/MemoTitleInput"');
-    expect(tableSource).toContain('import { MemoTitleInput } from "@/components/MemoTitleInput"');
     expect(editorSource).toContain("<MemoTitleInput");
     expect(diagramSource).toContain("<MemoTitleInput");
-    expect(tableSource).toContain("<MemoTitleInput");
-    expect(tableSource).toContain("MEMO_EDITOR_TOP_ROW_CLASS_NAME");
-    expect(tableSource).toContain("<MemoEditorTopRowLeading");
-    expect(tableSource).not.toContain("<Table2");
   });
 });

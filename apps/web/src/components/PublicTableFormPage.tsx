@@ -1,5 +1,5 @@
-import { TableSingleSelect } from "./TableOptionPicker";
-import { TableMultiSelect } from "./TableMultiSelect";
+import { TableSelect, TableOption } from "./TableSelect";
+import { SelectOptionBadge } from "./SelectOptionBadge";
 import { DatePicker } from "./ui/date-picker";
 import { Checkbox } from "./ui/checkbox";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -29,7 +29,6 @@ const submissionCells = (form: PublicTableForm, values: Record<string, unknown>)
 const emptyValue = (field: PublicTableFormField) => {
   if (field.type === "checkbox") return false;
   if (field.type === "attachment") return [] as { id: string; filename: string }[];
-  if (field.type === "multiSelect") return [] as string[];
   return "";
 };
 
@@ -186,25 +185,18 @@ export const PublicTableFormPage = () => {
                     />
                   </div>
                 ) : field.type === "select" ? (
-                  <TableSingleSelect
-                    field={field}
+                  <TableSelect
+                    className="h-10 w-full rounded-md border border-slate-200 bg-card px-3 text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20"
                     value={typeof value === "string" ? value : ""}
-                    required={field.required}
-                    clearable={!field.required}
-                    chevron="always"
-                    placeholder={t("structuredTable.views.chooseOption")}
-                    className="min-h-10 rounded-md border border-slate-200 bg-card px-3 py-1.5 text-sm text-slate-900"
-                    onChange={(next) => setValues((current) => ({ ...current, [field.id]: next }))}
-                  />
-                ) : field.type === "multiSelect" ? (
-                  <TableMultiSelect
-                    field={field}
-                    values={Array.isArray(value) ? (value as string[]) : []}
-                    chevron="always"
-                    placeholder={t("structuredTable.views.chooseOption")}
-                    className="min-h-10 rounded-md border border-slate-200 bg-card px-3 py-1.5 text-slate-900"
-                    onChange={(next) => setValues((current) => ({ ...current, [field.id]: next }))}
-                  />
+                    required={field.required} placeholder={t("structuredTable.views.chooseOption")}
+                    aria-label={field.name}
+                    onValueChange={next => setValues((current) => ({ ...current, [field.id]: next }))}
+                  >
+                    {!field.required && <TableOption value=""><span className="text-muted-foreground">—</span></TableOption>}
+                    {(field.options ?? []).map((option) => (
+                      <TableOption key={option} value={option}><SelectOptionBadge value={option} field={field} /></TableOption>
+                    ))}
+                  </TableSelect>
                 ) : field.type === "date" || field.type === "datetime" ? (
                   <DatePicker label={field.name} className="w-full" required={field.required} withTime={field.type === "datetime"}
                     value={typeof value === "string" ? value : ""} onChange={next => setValues(current => ({ ...current, [field.id]: next }))} />

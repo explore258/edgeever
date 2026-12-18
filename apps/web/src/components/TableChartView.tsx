@@ -35,58 +35,58 @@ const CHART_COLOR_CLASSES: Record<
   { fill: string; stroke: string; dot: string; bar: string }
 > = {
   blue: {
-    fill: "fill-[#3b82f6] dark:fill-[#60a5fa]",
-    stroke: "stroke-[#3b82f6] dark:stroke-[#60a5fa]",
+    fill: "fill-[#3b82c4] dark:fill-[#689ee0]",
+    stroke: "stroke-[#3b82c4] dark:stroke-[#689ee0]",
     dot: SELECT_OPTION_THEME.blue.dotClassName,
-    bar: "bg-[#3b82f6] dark:bg-[#60a5fa]",
+    bar: "bg-[#3b82c4] dark:bg-[#689ee0]",
   },
   rose: {
-    fill: "fill-[#df535c] dark:fill-[#eb757e]",
-    stroke: "stroke-[#df535c] dark:stroke-[#eb757e]",
+    fill: "fill-[#c9544e] dark:fill-[#d9786e]",
+    stroke: "stroke-[#c9544e] dark:stroke-[#d9786e]",
     dot: SELECT_OPTION_THEME.rose.dotClassName,
-    bar: "bg-[#df535c] dark:bg-[#eb757e]",
+    bar: "bg-[#c9544e] dark:bg-[#d9786e]",
   },
   purple: {
-    fill: "fill-[#8462d6] dark:fill-[#a486e8]",
-    stroke: "stroke-[#8462d6] dark:stroke-[#a486e8]",
+    fill: "fill-[#835cc0] dark:fill-[#a87fd4]",
+    stroke: "stroke-[#835cc0] dark:stroke-[#a87fd4]",
     dot: SELECT_OPTION_THEME.purple.dotClassName,
-    bar: "bg-[#8462d6] dark:bg-[#a486e8]",
+    bar: "bg-[#835cc0] dark:bg-[#a87fd4]",
   },
   amber: {
-    fill: "fill-[#d99b1e] dark:fill-[#e8b44c]",
-    stroke: "stroke-[#d99b1e] dark:stroke-[#e8b44c]",
+    fill: "fill-[#c49124] dark:fill-[#d9b04c]",
+    stroke: "stroke-[#c49124] dark:stroke-[#d9b04c]",
     dot: SELECT_OPTION_THEME.amber.dotClassName,
-    bar: "bg-[#d99b1e] dark:bg-[#e8b44c]",
+    bar: "bg-[#c49124] dark:bg-[#d9b04c]",
   },
   orange: {
-    fill: "fill-[#e07234] dark:fill-[#eb8d56]",
-    stroke: "stroke-[#e07234] dark:stroke-[#eb8d56]",
+    fill: "fill-[#cc6f2c] dark:fill-[#d9884c]",
+    stroke: "stroke-[#cc6f2c] dark:stroke-[#d9884c]",
     dot: SELECT_OPTION_THEME.orange.dotClassName,
-    bar: "bg-[#e07234] dark:bg-[#eb8d56]",
+    bar: "bg-[#cc6f2c] dark:bg-[#d9884c]",
   },
   green: {
-    fill: "fill-[#16a06e] dark:fill-[#34c38f]",
-    stroke: "stroke-[#16a06e] dark:stroke-[#34c38f]",
+    fill: "fill-[#16a06e] dark:fill-[#48b88c]",
+    stroke: "stroke-[#16a06e] dark:stroke-[#48b88c]",
     dot: SELECT_OPTION_THEME.green.dotClassName,
-    bar: "bg-[#16a06e] dark:bg-[#34c38f]",
+    bar: "bg-[#16a06e] dark:bg-[#48b88c]",
   },
   teal: {
-    fill: "fill-[#1f969e] dark:fill-[#42b8c0]",
-    stroke: "stroke-[#1f969e] dark:stroke-[#42b8c0]",
+    fill: "fill-[#268d98] dark:fill-[#4db3c4]",
+    stroke: "stroke-[#268d98] dark:stroke-[#4db3c4]",
     dot: SELECT_OPTION_THEME.teal.dotClassName,
-    bar: "bg-[#1f969e] dark:bg-[#42b8c0]",
+    bar: "bg-[#268d98] dark:bg-[#4db3c4]",
   },
   pink: {
-    fill: "fill-[#d15693] dark:fill-[#e37db0]",
-    stroke: "stroke-[#d15693] dark:stroke-[#e37db0]",
+    fill: "fill-[#bf568b] dark:fill-[#d478aa]",
+    stroke: "stroke-[#bf568b] dark:stroke-[#d478aa]",
     dot: SELECT_OPTION_THEME.pink.dotClassName,
-    bar: "bg-[#d15693] dark:bg-[#e37db0]",
+    bar: "bg-[#bf568b] dark:bg-[#d478aa]",
   },
   gray: {
-    fill: "fill-[#8c95a0] dark:fill-[#8e95a0]",
-    stroke: "stroke-[#8c95a0] dark:stroke-[#8e95a0]",
+    fill: "fill-[#737b86] dark:fill-[#969ca6]",
+    stroke: "stroke-[#737b86] dark:stroke-[#969ca6]",
     dot: SELECT_OPTION_THEME.gray.dotClassName,
-    bar: "bg-[#8c95a0] dark:bg-[#8e95a0]",
+    bar: "bg-[#737b86] dark:bg-[#969ca6]",
   },
 };
 
@@ -112,7 +112,7 @@ const GRANULARITY_LABEL_KEYS: Record<TableChartDateGranularity, string> = {
 };
 
 const selectTriggerClass =
-  "h-7 w-auto min-w-[7rem] max-w-[12.5rem] rounded-md border border-slate-200 bg-card px-2.5 text-xs text-slate-800 shadow-none focus-visible:ring-2 focus-visible:ring-slate-900/15";
+  "h-8 w-auto min-w-[7rem] max-w-[12.5rem] rounded-md border border-border/80 bg-card px-2.5 text-xs text-foreground shadow-none focus-visible:ring-2 focus-visible:ring-ring";
 
 const isDateGroupType = (type: TableFieldType | undefined): boolean =>
   type === "date" || type === "datetime";
@@ -982,7 +982,7 @@ export function TableChartView({
 
   return (
     <div className="flex min-h-full flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b border-[var(--workspace-memo-divider)] bg-transparent px-4 py-2">
+      <div className="flex flex-wrap items-center gap-2 border-b border-border/60 bg-muted/20 px-4 py-2.5">
         {readOnly ? (
           <>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card px-2.5 py-1 text-xs font-medium text-foreground">
@@ -1004,7 +1004,7 @@ export function TableChartView({
             <div
               role="group"
               aria-label={t("structuredTable.views.chartType")}
-              className="inline-flex items-center gap-0.5 rounded-md border border-slate-200 bg-card p-0.5"
+              className="inline-flex items-center rounded-lg border border-border/75 bg-background/70 p-0.5"
             >
               {TABLE_CHART_TYPES.map((type) => {
                 const { icon: Icon, labelKey } = CHART_TYPE_META[type];
@@ -1015,10 +1015,10 @@ export function TableChartView({
                     type="button"
                     aria-pressed={pressed}
                     onClick={() => emitLayout({ chartType: type })}
-                    className={`inline-flex h-6 items-center gap-1.5 rounded px-2 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/15 ${
+                    className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       pressed
-                        ? "bg-workspace-selection font-medium text-slate-950"
-                        : "text-slate-500 hover:bg-slate-100/80 hover:text-slate-900 dark:hover:bg-slate-200/40"
+                        ? "bg-card font-medium text-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     <Icon aria-hidden="true" className="size-3.5 shrink-0" />
@@ -1046,7 +1046,7 @@ export function TableChartView({
             {groupIsDate && (
               <TableSelect
                 aria-label={t("structuredTable.views.chartGranularity")}
-                className="h-7 w-auto min-w-[5.75rem] rounded-md border border-slate-200 bg-card px-2.5 text-xs text-slate-800 shadow-none focus-visible:ring-2 focus-visible:ring-slate-900/15"
+                className="h-8 w-auto min-w-[5.75rem] rounded-md border border-border/80 bg-card px-2.5 text-xs text-foreground shadow-none focus-visible:ring-2 focus-visible:ring-ring"
                 value={activeGranularity}
                 onValueChange={(nextUnit) =>
                   emitLayout({ dateGranularity: nextUnit as TableChartDateGranularity })
@@ -1063,7 +1063,7 @@ export function TableChartView({
             <div className="inline-flex items-center gap-1.5">
               <TableSelect
                 aria-label={t("structuredTable.views.chartAggregation")}
-                className="h-7 w-auto min-w-[6.5rem] rounded-md border border-slate-200 bg-card px-2.5 text-xs text-slate-800 shadow-none focus-visible:ring-2 focus-visible:ring-slate-900/15"
+                className="h-8 w-auto min-w-[6.5rem] rounded-md border border-border/80 bg-card px-2.5 text-xs text-foreground shadow-none focus-visible:ring-2 focus-visible:ring-ring"
                 value={layout.aggregation}
                 onValueChange={(nextAgg) => {
                   const aggregation = nextAgg as TableChartAggregation;
@@ -1132,16 +1132,16 @@ export function TableChartView({
 
       <div className="p-4 sm:p-6">
         {displayedBuckets.length === 0 ? (
-          <div className="flex min-h-[260px] flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-slate-200 bg-card px-6 py-12 text-center">
-            <span className="flex size-10 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-200/40">
+          <div className="flex min-h-[260px] flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-border/80 bg-card/60 px-6 py-12 text-center">
+            <span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
               <ActiveTypeIcon aria-hidden="true" className="size-5" />
             </span>
-            <p className="max-w-sm text-xs text-slate-500">
+            <p className="max-w-sm text-sm text-muted-foreground">
               {t("structuredTable.views.chartNoData")}
             </p>
           </div>
         ) : (
-          <div className="rounded-xl border border-slate-200 bg-card p-4 sm:p-5">
+          <div className="rounded-xl border border-border/80 bg-card p-4 sm:p-5">
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
                 <h3 className="truncate text-sm font-medium text-foreground">{metricSummary}</h3>

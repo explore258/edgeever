@@ -100,7 +100,7 @@ export type NotebookAppearanceDraft = {
   color?: string | null;
 };
 
-export const NotebookAppearanceSelector = ({
+const NotebookAppearanceSelector = ({
   color,
   icon,
   onChangeColor,

@@ -21,8 +21,6 @@ import {
   MIND_MAP_CONNECTOR_NAME,
   mindMapConnector,
   docToMarkdown,
-  isAttachmentMoreControlTap,
-  isNativeVideoAttachment,
   NativeAttachmentMetadata,
   prepareNativeEditorContent,
   parseDiagramDocument,
@@ -95,7 +93,6 @@ type BridgeMessage =
   | { type: "change"; contentMarkdown: string; contentJson: string }
   | { type: "loadResource"; requestId: string; source: string }
   | { type: "resourcePress"; targetJson: string }
-  | { type: "videoPreview"; targetJson: string }
   | { type: "imagePreview"; source: string; alt: string }
   | { type: "doubleTap"; pos?: number; textOffset?: number; viewportOffsetY?: number; scrollTop?: number }
   | { type: "tapEdit"; pos: number; textOffset: number; viewportOffsetY?: number; scrollTop?: number }
@@ -155,7 +152,7 @@ function buildImageTargetJson(src: string, filename: string): string | null {
   });
 }
 
-function buildAttachmentTargetJson(href: string, label: string, mimeType?: string): string | null {
+function buildAttachmentTargetJson(href: string, label: string): string | null {
   const resourceId = getResourceIdFromHref(href);
   if (!resourceId) return null;
   const filename =
@@ -164,7 +161,6 @@ function buildAttachmentTargetJson(href: string, label: string, mimeType?: strin
     kind: "attachment",
     href: normalizeResourceHref(href, resourceId),
     filename,
-    ...(mimeType ? { mimeType } : {}),
     resourceId,
   });
 }
@@ -183,10 +179,9 @@ function decorateAttachmentLinks(root: ParentNode): void {
       if (className.startsWith(ATTACHMENT_KIND_CLASS_PREFIX)) link.classList.remove(className);
     });
     const filename = normalizeAttachmentFilename(link.textContent || "");
-    const mimeType = link.getAttribute("data-attachment-mime-type")?.trim() || null;
     link.classList.add(
       "edgeever-attachment-link",
-      `${ATTACHMENT_KIND_CLASS_PREFIX}${resolveAttachmentKind(mimeType, filename)}`,
+      `${ATTACHMENT_KIND_CLASS_PREFIX}${resolveAttachmentKind(null, filename)}`,
     );
   });
 }
@@ -1322,8 +1317,6 @@ const editor = new Editor({
  * - editor image click inside nodeView → select + width bar (owned by nodeView)
  * - editor image ⋯ → resource action sheet (owned by nodeView)
  */
-let suppressAttachmentClickUntil = 0;
-
 function handleResourcePointer(event: Event, kind: "click" | "contextmenu"): boolean {
   const target = event.target as HTMLElement | null;
   if (!target) return false;
@@ -1341,24 +1334,11 @@ function handleResourcePointer(event: Event, kind: "click" | "contextmenu"): boo
   if (link instanceof HTMLAnchorElement) {
     const href = link.getAttribute("href") || "";
     if (isProtectedResource(href) || getResourceIdFromHref(href)) {
-      if (kind === "click" && Date.now() < suppressAttachmentClickUntil) {
-        event.preventDefault();
-        event.stopPropagation();
-        return true;
-      }
-      const mimeType = link.getAttribute("data-attachment-mime-type")?.trim() || undefined;
-      const json = buildAttachmentTargetJson(href, link.textContent || "", mimeType);
+      const json = buildAttachmentTargetJson(href, link.textContent || "");
       if (json) {
         event.preventDefault();
         event.stopPropagation();
-        const isVideo = isNativeVideoAttachment(link.textContent || "", mimeType, link.className);
-        const moreControlTap = event instanceof MouseEvent
-          && isAttachmentMoreControlTap(event, link.getBoundingClientRect());
-        if (mode === "viewer" && kind === "click" && isVideo && !moreControlTap) {
-          post({ type: "videoPreview", targetJson: json });
-        } else {
-          post({ type: "resourcePress", targetJson: json });
-        }
+        post({ type: "resourcePress", targetJson: json });
         return true;
       }
     }
@@ -1418,41 +1398,27 @@ function handleResourcePointer(event: Event, kind: "click" | "contextmenu"): boo
   return false;
 }
 
-// Long-press on images and attachments (mobile WebView often does not fire contextmenu reliably).
+// Long-press on images (mobile WebView often does not fire contextmenu reliably).
 (() => {
   let timer: ReturnType<typeof setTimeout> | null = null;
-  let startTarget: { kind: "image"; el: HTMLImageElement } | { kind: "attachment"; el: HTMLAnchorElement } | null = null;
+  let startImg: HTMLImageElement | null = null;
   const clear = () => {
     if (timer) clearTimeout(timer);
     timer = null;
-    startTarget = null;
+    startImg = null;
   };
   editorEl.addEventListener(
     "touchstart",
     (event) => {
-      const el = event.target as HTMLElement | null;
-      const link = el?.closest<HTMLAnchorElement>('a.edgeever-attachment-link, a[href*="/api/v1/resources/"]');
-      if (link instanceof HTMLAnchorElement) {
-        startTarget = { kind: "attachment", el: link };
-      } else {
-        const img = el?.closest("img");
-        if (img instanceof HTMLImageElement) startTarget = { kind: "image", el: img };
-      }
-      if (!startTarget) return;
+      const img = (event.target as HTMLElement | null)?.closest("img");
+      if (!(img instanceof HTMLImageElement)) return;
+      startImg = img;
       timer = setTimeout(() => {
-        if (!startTarget) return;
-        if (startTarget.kind === "attachment") {
-          const href = startTarget.el.getAttribute("href") || "";
-          const mimeType = startTarget.el.getAttribute("data-attachment-mime-type")?.trim() || undefined;
-          const json = buildAttachmentTargetJson(href, startTarget.el.textContent || "", mimeType);
-          if (json) {
-            suppressAttachmentClickUntil = Date.now() + 700;
-            post({ type: "resourcePress", targetJson: json });
-          }
-        } else {
-          const src = startTarget.el.dataset.originalSrc || startTarget.el.getAttribute("src") || "";
-          const json = buildImageTargetJson(src, startTarget.el.getAttribute("alt") || "image");
-          if (json) post({ type: "resourcePress", targetJson: json });
+        if (!startImg) return;
+        const src = startImg.dataset.originalSrc || startImg.getAttribute("src") || "";
+        const json = buildImageTargetJson(src, startImg.getAttribute("alt") || "image");
+        if (json) {
+          post({ type: "resourcePress", targetJson: json });
         }
         clear();
       }, 480);

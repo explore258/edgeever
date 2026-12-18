@@ -150,7 +150,6 @@ export type InstanceHealth = {
   ok: true;
   tableSchemaVersion?: number;
   tableViewLayouts?: string[];
-  tableCapabilities?: string[];
   name: string;
   runtime?: string | null;
   containerImageSource?: "official-ghcr" | "custom" | "unknown" | string | null;

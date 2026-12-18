@@ -24,8 +24,6 @@ import { MobileAiAssistantModal } from "../components/MobileAiAssistantModal";
 import MobileNoteImageFontPicker from "../components/MobileNoteImageFontPicker";
 import { getMobileNoteImageFontLabel } from "../lib/note-image-font-options";
 import { MobileResourceActions } from "../components/MobileResourceActions";
-import { MobileStructuredTableView } from "../components/MobileStructuredTableView";
-import { MobileVideoPlayerModal } from "../components/MobileVideoPlayerModal";
 import { ZoomableImagePreview } from "../components/ZoomableImagePreview";
 import { extractImagesFromTiptapDoc, type ImageSize, type PreviewImageItem } from "../lib/mobile-image-zoom";
 import { encodeMobileNoteImageFileUri } from "../lib/mobile-note-image-export";
@@ -531,7 +529,6 @@ export const MemoDetailModal = ({
     diagramImage: boolean;
   } | null>(null);
   const [resourceTarget, setResourceTarget] = useState<(MobileResourceTarget & { diagramImage?: boolean }) | null>(null);
-  const [videoTarget, setVideoTarget] = useState<MobileResourceTarget | null>(null);
   const [viewerReady, setViewerReady] = useState(false);
   const [titleCollapsed, setTitleCollapsed] = useState(false);
   const [isExportingImage, setIsExportingImage] = useState(false);
@@ -742,13 +739,6 @@ export const MemoDetailModal = ({
     }
   }, []);
 
-  const onVideoPreview = useCallback(async (targetJson: string) => {
-    const target = parseMobileResourceTargetJson(targetJson);
-    if (target) {
-      setVideoTarget(target);
-    }
-  }, []);
-
   const onImagePreview = useCallback(async (payloadJson: string) => {
     try {
       const parsed = JSON.parse(payloadJson) as {
@@ -905,7 +895,6 @@ export const MemoDetailModal = ({
     setBodySearchMatchCount(0);
     setActiveMatchIndex(0);
     setImagePreview(null);
-    setVideoTarget(null);
     setAiAssistantOpen(false);
     setViewerNotebookPickerOpen(false);
     setViewerTagsOpen(false);
@@ -922,7 +911,6 @@ export const MemoDetailModal = ({
     setActiveMatchIndex(0);
     setImagePreview(null);
     setResourceTarget(null);
-    setVideoTarget(null);
     setViewerNotebookPickerOpen(false);
     setViewerTagsOpen(false);
     resourceDataUrlCacheRef.current.clear();
@@ -1596,20 +1584,7 @@ export const MemoDetailModal = ({
               <View style={styles.detailDivider} />
             </View>
             )}
-            {isStructuredTable && !isEditing && parseTableDocument(memo.contentMarkdown) ? (
-              <MobileStructuredTableView
-                contentMarkdown={memo.contentMarkdown}
-                readOnly={memo.isDeleted}
-                resolvedTheme={resolvedTheme}
-                resolvedLocale={resolvedLocale}
-                onPersist={async ({ contentMarkdown, contentJson }) => {
-                  await updateMutation.mutateAsync({
-                    memo,
-                    payload: { contentMarkdown, contentJson },
-                  });
-                }}
-              />
-            ) : baseUrl ? (
+            {baseUrl ? (
               <LocalTiptapEditor
                 key={`${memo.id}:${viewerGeneration}`}
                 aiPromptsJson={isEditing ? editor.aiPromptsJson : undefined}
@@ -1625,7 +1600,6 @@ export const MemoDetailModal = ({
                 onAiRequest={isEditing ? editor.requestSelectionAi : undefined}
                 onChange={isEditing ? editor.persistDraft : undefined}
                 onImagePreview={isEditing ? undefined : onImagePreview}
-                onVideoPreview={isEditing ? undefined : onVideoPreview}
                 previewImageLabel={getMobileCatalog(resolvedLocale).editor.previewImage}
                 onDoublePress={isEditing || locksRichTextEdit || memo.isDeleted ? undefined : async (targetJson) => {
                   beginEditorStartup();
@@ -1661,7 +1635,7 @@ export const MemoDetailModal = ({
                 <Text style={styles.errorText}>{getMobileCatalog(resolvedLocale).mobile.memoDetail.notSignedIn}</Text>
               </View>
             )}
-            {!viewerReady && !(isStructuredTable && !isEditing && parseTableDocument(memo.contentMarkdown)) ? (
+            {!viewerReady ? (
               <View pointerEvents="none" style={detailLayoutStyles.viewerLoading}>
                 <ActivityIndicator color="#0f172a" />
               </View>
@@ -2173,36 +2147,26 @@ export const MemoDetailModal = ({
             </Pressable>
           </View>
         </Modal>
-        <MobileVideoPlayerModal
-          baseUrl={baseUrl}
-          client={client}
-          onClose={() => setVideoTarget(null)}
-          onOpenActions={(target) => isEditing ? editor.setResourceTarget(target) : setResourceTarget(target)}
-          paused={Boolean(isEditing ? editor.resourceTarget : resourceTarget)}
-          target={videoTarget}
-          token={session?.token}
-        />
         <MobileResourceActions
           canMutate={Boolean(memo && !memo.isDeleted && !memo.id.startsWith("local:"))}
           onClose={() => isEditing ? editor.setResourceTarget(null) : setResourceTarget(null)}
           onDelete={readOnlyDiagramImage ? undefined : async (target) => {
             if (isEditing) {
               await editor.deleteResource(target);
-            } else if (memo) {
-              await onDeleteResource(memo, target);
+              return;
             }
-            setVideoTarget((current) => current?.resourceId === target.resourceId ? null : current);
+            if (!memo) return;
+            await onDeleteResource(memo, target);
           }}
           onDownload={isEditing ? editor.downloadResource : downloadResource}
           onOpenWith={isEditing ? editor.openResourceWithApp : openResourceWithApp}
-          onPlay={(target) => setVideoTarget(target)}
           onRename={readOnlyDiagramImage ? undefined : async (target, filename) => {
             if (isEditing) {
               await editor.renameResource(target, filename);
-            } else if (memo) {
-              await onRenameResource(memo, target, filename);
+              return;
             }
-            setVideoTarget((current) => current?.resourceId === target.resourceId ? { ...current, filename } : current);
+            if (!memo) return;
+            await onRenameResource(memo, target, filename);
           }}
           onSaveAs={isEditing ? editor.saveResourceAs : saveResourceAs}
           target={isEditing ? editor.resourceTarget : resourceTarget}

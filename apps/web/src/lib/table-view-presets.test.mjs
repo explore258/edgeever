@@ -164,7 +164,6 @@ describe("table view preset helpers", () => {
     expect(source).toContain("structuredTable.views.boardNeedsField");
     expect(source).toContain("structuredTable.views.calendarNeedsField");
     expect(source).toContain("structuredTable.views.chartNeedsField");
-    expect(source).toContain('<span>{t("structuredTable.views.new")}</span>');
     expect(source).not.toContain('mode === "new"');
   });
 });
